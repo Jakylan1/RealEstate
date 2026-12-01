@@ -19,3 +19,10 @@ Thumbs.db
 # Temporary / runtime files
 temp.jpg
 etc/
+
+# Local virtual environments
+venv/
+.venv/
+
+# Streamlit secrets (never commit real keys)
+.streamlit/secrets.toml
