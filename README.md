@@ -2,12 +2,14 @@
 
 A Streamlit app for properties under construction. Upload a site photo and it:
 
-1. **Classifies building parts** with a Roboflow object detection model (`real-structure-v2`, version 2).
-2. **Estimates measurements** (width, height, face area) for every detected part. The scale comes from
-   either a part whose real size you enter, or standard sizes of common parts (doors are 80 in tall,
-   garage doors 84 in, and so on). All sizes are estimates from one photo.
-3. **Flags defects** (cracks, exposed rebar, moisture, framing problems, safety hazards and more)
-   using Claude's vision, with severity, location, related parts and a recommended action.
+1. **Finds doors and windows** with Claude's vision (replaces the old Roboflow model). Claude returns
+   the four corners of each opening.
+2. **Measures them** (width x height). Scale comes from a **printed marker sheet** taped on the
+   same wall (download it in the app, print at 100%). OpenCV finds the marker's corners exactly; the
+   camera tilt is taken from the opening's own edges, so angled photos still measure well. If the
+   marker was forgotten, enter one known size and everything is scaled from it (rougher).
+   Every size is labeled an estimate, with how it was scaled.
+3. **Optionally flags defects** with Claude (sidebar checkbox).
 4. **Exports** a printable HTML report (save as PDF from the browser) and a CSV.
 
 ## Run it locally
@@ -20,14 +22,15 @@ copy .streamlit\secrets.toml.example .streamlit\secrets.toml   # then fill in yo
 streamlit run app.py
 ```
 
-You can also put the keys in a `.env` file instead (`ROBOFLOW_API_KEY=...`, `ANTHROPIC_API_KEY=...`).
+You can also put the key in a `.env` file instead (`ANTHROPIC_API_KEY=...`).
+
+Run the tests with `pip install pytest` then `python -m pytest tests`.
 
 ## Keys
 
 | Secret | Where to get it | Required |
 | --- | --- | --- |
-| `ROBOFLOW_API_KEY` | roboflow.com > Settings > API Keys | Yes |
-| `ANTHROPIC_API_KEY` | console.anthropic.com > API Keys | For defect review |
+| `ANTHROPIC_API_KEY` | console.anthropic.com > API Keys | Yes |
 | `APP_PASSWORD` | Any code you choose | Optional; asks visitors for it before they can use the app |
 
 Never commit real keys. `.env` and `.streamlit/secrets.toml` are ignored by git.
@@ -44,6 +47,8 @@ Never commit real keys. `.env` and `.streamlit/secrets.toml` are ignored by git.
 ## Files
 
 - `app.py` - the Streamlit interface
-- `ai_backend.py` - part detection via Roboflow
-- `measurements.py` - scale and size estimates
-- `defects.py` - defect review via the Claude API
+- `ai_backend.py` - finds doors and windows with Claude (model is set at the top)
+- `measurements.py` - marker detection and size estimates
+- `marker.py` - the printable marker sheet
+- `defects.py` - optional defect review with Claude
+- `tests/` - checks the measuring math on generated photos with known answers

@@ -1,5 +1,4 @@
 streamlit>=1.40
-roboflow>=1.2
 anthropic>=2.15
 pydantic>=2
 opencv-python-headless>=4.10
