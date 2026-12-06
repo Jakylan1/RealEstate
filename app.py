@@ -150,7 +150,8 @@ run_defects = st.sidebar.checkbox("Also check for defects (slower)", value=False
 # ---------------------------------------------------------------------------
 st.title("🏗️ Door & window measurements")
 st.markdown(
-    "1. Tape the printed **marker sheet** flat on the wall next to the door or window.\n"
+    "1. Tape the printed **marker sheet** flat (all 4 corners) on the same wall as the door or "
+    "window, right beside it, or on the door itself. Not on a side wall.\n"
     "2. Stand back so the whole opening and the marker are in the photo, and shoot as "
     "straight on as you can.\n"
     "3. Upload the photo and tap **Measure**."
@@ -238,7 +239,8 @@ else:
         basis = f"#{ref_id} {ref['label']} {known_dim} = {known_value:g} {unit} (entered, rough)"
     else:
         st.warning(
-            "No marker found in this photo. Open **Forgot the marker?** above and enter one "
+            "No marker found in this photo. If it's in the shot, make sure it's taped flat "
+            "(not curling) and faces the camera on the door's wall. Or open **Forgot the marker?** above and enter one "
             "real size to get rough measurements, or retake the photo with the marker."
         )
 

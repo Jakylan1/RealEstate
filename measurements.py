@@ -23,6 +23,7 @@ MARKER_DICT = cv2.aruco.DICT_4X4_50
 MARKER_ID = 0
 MARKER_SIZE_IN = 7.0
 MIN_MARKER_PX = 40  # smaller than this in the photo and the scale gets shaky
+MAX_WALL_MISMATCH_DEG = 8  # above this the marker is likely on a different wall
 
 UNITS = {"in": 1.0, "ft": 12.0, "cm": 1 / 2.54, "m": 100 / 2.54}
 
@@ -85,6 +86,30 @@ def _apply(matrix, pts):
     pts = np.asarray(pts, dtype=np.float64)
     q = np.c_[pts, np.ones(len(pts))] @ np.asarray(matrix).T
     return q[:, :2] / q[:, 2:]
+
+
+def _edge_angle_deg(a, b, c, d):
+    """Angle between line a-b and line d-c, in degrees (0 = parallel)."""
+    u, v = np.asarray(b) - np.asarray(a), np.asarray(c) - np.asarray(d)
+    cos = abs(np.dot(u, v)) / (np.linalg.norm(u) * np.linalg.norm(v) + 1e-12)
+    return float(np.degrees(np.arccos(min(1.0, cos))))
+
+
+def marker_wall_mismatch(corners_px, marker_corners):
+    """How far (in degrees) the marker looks from being on the opening's wall.
+
+    Once the camera tilt worked out from the opening is undone, a marker on
+    the same wall has parallel opposite edges. On a side wall it doesn't.
+    """
+    tl, tr, br, bl = [np.array([p[0], p[1], 1.0]) for p in corners_px]
+    v1 = np.cross(np.cross(tl, tr), np.cross(bl, br))
+    v2 = np.cross(np.cross(tl, bl), np.cross(tr, br))
+    horizon = np.cross(v1, v2)
+    if abs(horizon[2]) < 1e-9:
+        return 0.0
+    untilt = np.array([[1, 0, 0], [0, 1, 0], horizon / horizon[2]])
+    m = _apply(untilt, marker_corners)
+    return max(_edge_angle_deg(m[0], m[1], m[2], m[3]), _edge_angle_deg(m[0], m[3], m[2], m[1]))
 
 
 def size_on_wall(corners_px, marker_corners, marker_size_in=MARKER_SIZE_IN):
@@ -158,9 +183,13 @@ def measure(openings, unit, marker_corners=None, marker_size_in=MARKER_SIZE_IN,
         row["method"] = ""
         row["note"] = ""
         if marker_corners is not None:
-            if op.get("on_marker_wall", True):
+            mismatch = marker_wall_mismatch(op["corners"], marker_corners)
+            if op.get("on_marker_wall", True) and mismatch <= MAX_WALL_MISMATCH_DEG:
                 w_in, h_in = size_on_wall(op["corners"], marker_corners, marker_size_in)
                 row.update(width_in=w_in, height_in=h_in, method=METHOD_MARKER)
+            elif op.get("on_marker_wall", True):
+                row["note"] = ("The marker looks like it's on a different wall from this "
+                               "opening. Tape it on the same wall, or on the door itself.")
             else:
                 row["note"] = "Not on the marker's wall. Retake with the marker on this wall."
         elif inches_per_px:

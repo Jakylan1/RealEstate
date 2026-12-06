@@ -133,3 +133,18 @@ def test_scan_corners_scaled_back_to_original_pixels():
     op = out["openings"][0]
     assert op["corners"][0] == (200, 100)
     assert op["width"] == 200 and op["id"] == 1
+
+
+def test_marker_on_side_wall_is_not_used():
+    """Marker taped on a side wall (edges converge) must not size a door that faces the camera."""
+    door = [(345, 160), (1170, 165), (1090, 1870), (400, 1865)]
+    side_wall_marker = np.array([(239, 795), (297, 793), (324, 944), (269, 963)], float)
+    (row,) = meas.measure([opening(door)], "in", marker_corners=side_wall_marker)
+    assert row["width_in"] is None
+    assert "different wall" in row["note"]
+
+
+@pytest.mark.parametrize("tilt", [0, 150, 300])
+def test_marker_on_same_wall_passes_wall_check(tilt):
+    photo, door = make_scene(tilt)
+    assert meas.marker_wall_mismatch(door, meas.find_marker(photo)) < 1
