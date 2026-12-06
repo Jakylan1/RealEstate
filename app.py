@@ -137,12 +137,6 @@ work. AI-flagged items are for review by a qualified person.</p>
 # ---------------------------------------------------------------------------
 st.sidebar.header("Settings")
 unit = st.sidebar.selectbox("Units", ["in", "ft", "cm", "m"], index=0)
-marker_size = st.sidebar.number_input(
-    "Marker size as printed (in)", min_value=1.0, max_value=20.0,
-    value=meas.MARKER_SIZE_IN, step=0.125,
-    help="Measure the black square on your printout. Change this only if your printer "
-         "shrank it.",
-)
 run_defects = st.sidebar.checkbox("Also check for defects (slower)", value=False)
 
 # ---------------------------------------------------------------------------
@@ -160,6 +154,12 @@ st.markdown(
 st.download_button(
     "Get the marker sheet (PDF, print at 100%)", marker_pdf(), file_name="scale-marker.pdf",
     mime="application/pdf",
+)
+marker_size = st.number_input(
+    "Black square on your printout, measured with a tape (in)", min_value=1.0, max_value=20.0,
+    value=meas.MARKER_SIZE_IN, step=0.125, format="%.3f",
+    help="It should be 7 in, but many printers shrink the page to fit (often to about "
+         "6 5/8 in). Every size the app reports scales with this number, so measure it once.",
 )
 
 with st.expander("Forgot the marker? Enter one size you know"):
