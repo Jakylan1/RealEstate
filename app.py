@@ -137,12 +137,6 @@ work. AI-flagged items are for review by a qualified person.</p>
 # ---------------------------------------------------------------------------
 st.sidebar.header("Settings")
 unit = st.sidebar.selectbox("Units", ["in", "ft", "cm", "m"], index=0)
-marker_size = st.sidebar.number_input(
-    "Marker size as printed (in)", min_value=1.0, max_value=20.0,
-    value=meas.MARKER_SIZE_IN, step=0.125,
-    help="Measure the black square on your printout. Change this only if your printer "
-         "shrank it.",
-)
 run_defects = st.sidebar.checkbox("Also check for defects (slower)", value=False)
 
 # ---------------------------------------------------------------------------
@@ -150,7 +144,8 @@ run_defects = st.sidebar.checkbox("Also check for defects (slower)", value=False
 # ---------------------------------------------------------------------------
 st.title("🏗️ Door & window measurements")
 st.markdown(
-    "1. Tape the printed **marker sheet** flat on the wall next to the door or window.\n"
+    "1. Tape the printed **marker sheet** flat (all 4 corners) on the same wall as the door or "
+    "window, right beside it, or on the door itself. Not on a side wall.\n"
     "2. Stand back so the whole opening and the marker are in the photo, and shoot as "
     "straight on as you can.\n"
     "3. Upload the photo and tap **Measure**."
@@ -159,6 +154,12 @@ st.markdown(
 st.download_button(
     "Get the marker sheet (PDF, print at 100%)", marker_pdf(), file_name="scale-marker.pdf",
     mime="application/pdf",
+)
+marker_size = st.number_input(
+    "Black square on your printout, measured with a tape (in)", min_value=1.0, max_value=20.0,
+    value=meas.MARKER_SIZE_IN, step=0.125, format="%.3f",
+    help="It should be 7 in, but many printers shrink the page to fit (often to about "
+         "6 5/8 in). Every size the app reports scales with this number, so measure it once.",
 )
 
 with st.expander("Forgot the marker? Enter one size you know"):
@@ -238,7 +239,8 @@ else:
         basis = f"#{ref_id} {ref['label']} {known_dim} = {known_value:g} {unit} (entered, rough)"
     else:
         st.warning(
-            "No marker found in this photo. Open **Forgot the marker?** above and enter one "
+            "No marker found in this photo. If it's in the shot, make sure it's taped flat "
+            "(not curling) and faces the camera on the door's wall. Or open **Forgot the marker?** above and enter one "
             "real size to get rough measurements, or retake the photo with the marker."
         )
 
